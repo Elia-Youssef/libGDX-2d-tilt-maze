@@ -1,0 +1,82 @@
+// Android launcher module. Packages the core game logic into an installable APK using the
+// gdx-backend-android backend and the LibGDX Box2D platform natives for every ABI.
+
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.micro1.maze'
+    compileSdkVersion 36
+
+    defaultConfig {
+        applicationId 'com.micro1.maze'
+        minSdkVersion 21
+        targetSdkVersion 36
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/robovm/ios/robovm.xml']
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+configurations { natives }
+
+dependencies {
+    implementation project(':core')
+    implementation "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
+
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
+    natives "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-armeabi-v7a"
+    natives "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-arm64-v8a"
+    natives "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-x86"
+    natives "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-x86_64"
+}
+
+// Extracts native .so libraries from the "natives" configuration into src/main/jniLibs/<abi>
+// so AGP packages them into the APK. Runs before every build (preBuild) so a clean checkout
+// always has the natives in place before the manifest/jniLibs merge tasks run.
+task copyAndroidNatives {
+    doFirst {
+        ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'].each { abi ->
+            file("src/main/jniLibs/$abi").mkdirs()
+        }
+        configurations.natives.copy().files.each { jar ->
+            String abi = null
+            if (jar.name.endsWith('natives-armeabi-v7a.jar')) abi = 'armeabi-v7a'
+            else if (jar.name.endsWith('natives-arm64-v8a.jar')) abi = 'arm64-v8a'
+            else if (jar.name.endsWith('natives-x86_64.jar')) abi = 'x86_64'
+            else if (jar.name.endsWith('natives-x86.jar')) abi = 'x86'
+            if (abi != null) {
+                copy {
+                    from zipTree(jar)
+                    into file("src/main/jniLibs/$abi")
+                    include '*.so'
+                }
+            }
+        }
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn 'copyAndroidNatives' }

@@ -1,0 +1,19 @@
+// Core module: platform-independent game logic (GL-free MazeWorld + render/input layer).
+// Depends on libGDX core + the Box2D physics extension. JUnit 5 + the headless backend are
+// test-only dependencies (local logic verification); they are not on the Android runtime
+// classpath and are not part of the delivered project.
+
+dependencies {
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-box2d:$gdxVersion"
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+    testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    testImplementation "com.badlogicgames.gdx:gdx-box2d-platform:$gdxVersion:natives-desktop"
+}
+
+test {
+    useJUnitPlatform()
+}

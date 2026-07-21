@@ -1,0 +1,40 @@
+// Root build script. Maze is an asset-free Android tilt-labyrinth game built on libGDX 1.14.1,
+// Java 21, using the LibGDX Box2D physics extension. Two modules: core (game logic) + android (launcher).
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.9.1'
+    }
+}
+
+allprojects {
+    version = '1.0'
+    ext {
+        appName = 'Maze'
+        gdxVersion = '1.14.1'
+    }
+    repositories {
+        mavenCentral()
+        google()
+        gradlePluginPortal()
+    }
+}
+
+configure(subprojects.findAll { it.name != 'android' }) {
+    apply plugin: 'java'
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 21
+    }
+}

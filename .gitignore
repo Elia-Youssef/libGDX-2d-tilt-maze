@@ -1,0 +1,25 @@
+# Gradle build output and caches (regenerable; not part of the deliverable)
+.gradle/
+build/
+**/build/
+
+# Android-specific (regenerable / machine-local; not part of the deliverable)
+android/local.properties
+local.properties
+*.apk
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+bin/
+out/
