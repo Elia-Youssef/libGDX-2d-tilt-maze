@@ -70,3 +70,7 @@ libGDX primitives and built-in text rendering.
 
 This project is intentionally Android-only because accelerometer input is its central mechanic. It
 does not include a desktop launcher or simulated desktop controls.
+
+## License
+
+This project is available under the [MIT License](LICENSE).
